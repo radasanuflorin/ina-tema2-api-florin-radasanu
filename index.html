@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TV Explorer – TVMaze API</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📺 TV Explorer</h1>
+    <p class="subtitle">Descoperă seriale TV folosind datele publice din TVMaze API</p>
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Schimbă tema">🌙</button>
+  </header>
+
+  <main class="container">
+    <!-- 4. Element de control / interacțiune -->
+    <section class="controls" aria-label="Căutare serial">
+      <input id="search-input" type="text" placeholder="Caută un serial (ex. Friends)" aria-label="Nume serial">
+      <button id="search-btn" type="button">Caută</button>
+      <button id="random-btn" type="button" class="secondary">🎲 Serial aleator</button>
+    </section>
+
+    <!-- 5. Loading + Eroare -->
+    <p id="loading" class="loading hidden" role="status">Se încarcă datele...</p>
+    <div id="error" class="error hidden" role="alert"></div>
+
+    <article id="show-card" class="card hidden">
+      <!-- 2. Element media -->
+      <div class="media">
+        <img id="show-image" src="" alt="Poster serial">
+        <span id="show-status" class="badge">Status</span>
+      </div>
+
+      <div class="details">
+        <!-- 1. Informație textuală dinamică -->
+        <h2 id="show-name">Nume serial</h2>
+        <p id="show-summary" class="summary">Descriere</p>
+
+        <!-- 3. Element tabelar cu metadate -->
+        <table class="meta-table">
+          <tbody>
+            <tr><th scope="row">ID</th><td id="show-id">-</td></tr>
+            <tr><th scope="row">Limbă</th><td id="show-language">-</td></tr>
+            <tr><th scope="row">Genuri</th><td id="show-genres">-</td></tr>
+            <tr><th scope="row">Premieră</th><td id="show-premiered">-</td></tr>
+            <tr><th scope="row">Rețea / Platformă</th><td id="show-network">-</td></tr>
+            <tr><th scope="row">Rating</th><td id="show-rating">-</td></tr>
+          </tbody>
+        </table>
+
+        <div class="card-actions">
+          <a id="show-link" href="#" target="_blank" rel="noopener">Vezi pe TVMaze ↗</a>
+          <button id="fav-btn" type="button" class="secondary">☆ Adaugă la favorite</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Bonus: favorite salvate în localStorage -->
+    <section class="favorites">
+      <h3>⭐ Favoritele mele</h3>
+      <ul id="fav-list"></ul>
+      <p id="fav-empty" class="muted">Nu ai încă seriale favorite.</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Date furnizate de <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVMaze API</a> • Rădășanu Florin Cristian</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
