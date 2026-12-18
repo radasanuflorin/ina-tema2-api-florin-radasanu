@@ -3,6 +3,8 @@
 Aplicație web care caută și afișează informații despre seriale TV folosind **TVMaze API**.
 Proiect realizat pentru **Tema 2 – Integrare API, Prompt Engineering și flux profesional Git/GitHub** (disciplina Informatică Aplicată).
 
+🌐 **Demo live (GitHub Pages):** https://radasanuflorin.github.io/ina-tema2-api-florin-radasanu/
+
 ## 🔗 API ales
 
 - **Nume:** TVMaze API (nr. 17 din lista temei – Seriale TV)
