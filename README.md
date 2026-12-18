@@ -1,4 +1,4 @@
-﻿# 📺 TV Explorer – Integrare TVMaze API
+# 📺 TV Explorer – Integrare TVMaze API
 
 Aplicație web care caută și afișează informații despre seriale TV folosind **TVMaze API**.
 Proiect realizat pentru **Tema 2 – Integrare API, Prompt Engineering și flux profesional Git/GitHub** (disciplina Informatică Aplicată).
@@ -55,3 +55,9 @@ style.css    – design card, tabel, stări Loading/Eroare, temă dark, responsi
 script.js    – fetch, randare DOM, tratare erori, favorite, temă
 README.md    – documentația proiectului
 ```
+
+## Autor și API integrat
+
+- **Autor:** Rădășanu Florin Cristian
+- **Curs:** Informatică Aplicată – InA@C1 (2026–2027)
+- **API integrat:** TVMaze API (nr. 17) – https://www.tvmaze.com/api
