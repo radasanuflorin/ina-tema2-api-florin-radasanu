@@ -39,6 +39,7 @@ async function fetchJson(url) {
   console.log("[API] Pornire cerere către:", url);
   const response = await fetch(url);
   if (!response.ok) {
+    if (response.status === 404) throw new Error("Nu am găsit niciun serial (404).");
     throw new Error(`Serverul a răspuns cu status ${response.status}`);
   }
   const data = await response.json();
@@ -46,24 +47,54 @@ async function fetchJson(url) {
   return data;
 }
 
+// ----- Utilitare pentru date lipsă -----
+const PLACEHOLDER_IMG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="210" height="295" viewBox="0 0 210 295">' +
+      '<rect width="210" height="295" fill="#dee2e6"/>' +
+      '<text x="105" y="150" font-size="56" text-anchor="middle">📺</text>' +
+      '<text x="105" y="200" font-size="14" text-anchor="middle" fill="#495057">Fără poster</text></svg>'
+  );
+
+/** TVMaze trimite descrierea ca HTML (<p><b>...</b></p>); păstrăm doar textul. */
+function stripHtml(html) {
+  if (!html) return "Acest serial nu are o descriere disponibilă.";
+  return new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
+}
+
+/** Serialele de streaming au `network: null` și datele în `webChannel`. */
+function getChannelName(show) {
+  return show.network?.name || show.webChannel?.name || "Necunoscut";
+}
+
+function getStatusClass(status) {
+  if (status === "Running") return "running";
+  if (status === "Ended") return "ended";
+  if (status === "In Development" || status === "To Be Determined") return "upcoming";
+  return "";
+}
+
 // ----- Randare în DOM -----
 function renderShow(show) {
   currentShow = show;
 
   el.name.textContent = show.name;
-  el.summary.textContent = show.summary;
-  el.image.src = show.image.medium;
+  el.summary.textContent = stripHtml(show.summary);
+  el.image.src = show.image?.medium || PLACEHOLDER_IMG;
   el.image.alt = `Poster pentru serialul ${show.name}`;
 
-  el.status.textContent = show.status;
-  el.status.className = "badge " + show.status.toLowerCase();
+  el.status.textContent = show.status || "Necunoscut";
+  el.status.className = "badge " + getStatusClass(show.status);
 
   el.id.textContent = show.id;
-  el.language.textContent = show.language;
-  el.genres.textContent = show.genres.join(", ");
-  el.premiered.textContent = show.premiered;
-  el.network.textContent = show.network.name;
-  el.rating.textContent = show.rating.average + " / 10";
+  el.language.textContent = show.language || "-";
+  el.genres.textContent = show.genres?.length ? show.genres.join(", ") : "-";
+  el.premiered.textContent = show.premiered
+    ? new Date(show.premiered).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" })
+    : "-";
+  el.network.textContent = getChannelName(show);
+  el.rating.textContent = show.rating?.average != null ? `${show.rating.average} / 10` : "Fără rating";
   el.link.href = show.url;
 
   updateFavButton();
@@ -100,8 +131,10 @@ async function loadShow(url) {
   } catch (error) {
     console.error("[API] Eroare la preluare:", error);
     showError(`Nu am putut încărca datele. ${error.message}`);
+  } finally {
+    // Se execută și la succes, și la eroare: butoanele nu rămân blocate.
+    setLoading(false);
   }
-  setLoading(false);
 }
 
 // ----- Acțiuni utilizator -----
