@@ -10,6 +10,8 @@ const el = {
   searchBtn: document.getElementById("search-btn"),
   randomBtn: document.getElementById("random-btn"),
   themeToggle: document.getElementById("theme-toggle"),
+  loading: document.getElementById("loading"),
+  error: document.getElementById("error"),
   card: document.getElementById("show-card"),
   image: document.getElementById("show-image"),
   status: document.getElementById("show-status"),
@@ -68,35 +70,57 @@ function renderShow(show) {
   el.card.classList.remove("hidden");
 }
 
+// ----- Stări UI: Loading și Eroare -----
+function setLoading(isLoading) {
+  el.loading.classList.toggle("hidden", !isLoading);
+  el.searchBtn.disabled = isLoading;
+  el.randomBtn.disabled = isLoading;
+}
+
+function showError(message) {
+  el.error.textContent = "⚠️ " + message;
+  el.error.classList.remove("hidden");
+}
+
+function clearError() {
+  el.error.textContent = "";
+  el.error.classList.add("hidden");
+}
+
+/**
+ * Încarcă un serial de la URL-ul dat, gestionând Loading și erorile.
+ * @param {string} url
+ */
+async function loadShow(url) {
+  clearError();
+  setLoading(true);
+  try {
+    const show = await fetchJson(url);
+    renderShow(show);
+  } catch (error) {
+    console.error("[API] Eroare la preluare:", error);
+    showError(`Nu am putut încărca datele. ${error.message}`);
+  }
+  setLoading(false);
+}
+
 // ----- Acțiuni utilizator -----
-async function loadRandomShow() {
+function loadRandomShow() {
   const id = Math.floor(Math.random() * MAX_SHOW_ID) + 1;
-  try {
-    const show = await fetchJson(`${API_BASE}/shows/${id}`);
-    renderShow(show);
-  } catch (error) {
-    console.error("[API] Eroare la preluare:", error);
-  }
+  loadShow(`${API_BASE}/shows/${id}`);
 }
 
-async function searchShow() {
+function searchShow() {
   const query = el.searchInput.value.trim();
-  if (!query) return;
-  try {
-    const show = await fetchJson(`${API_BASE}/singlesearch/shows?q=${encodeURIComponent(query)}`);
-    renderShow(show);
-  } catch (error) {
-    console.error("[API] Eroare la preluare:", error);
+  if (!query) {
+    showError("Scrie numele unui serial înainte să cauți.");
+    return;
   }
+  loadShow(`${API_BASE}/singlesearch/shows?q=${encodeURIComponent(query)}`);
 }
 
-async function loadShowById(id) {
-  try {
-    const show = await fetchJson(`${API_BASE}/shows/${id}`);
-    renderShow(show);
-  } catch (error) {
-    console.error("[API] Eroare la preluare:", error);
-  }
+function loadShowById(id) {
+  loadShow(`${API_BASE}/shows/${id}`);
 }
 
 // ----- Bonus: favorite în localStorage -----
